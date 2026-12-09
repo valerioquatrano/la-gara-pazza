@@ -226,8 +226,8 @@ function file_(src){if(!CACHE[src]){CACHE[src]=new Audio(src);CACHE[src].preload
 function suono(n,vol){if(MUTO||muta)return;const a=file_('suoni/'+n+'.mp3').cloneNode();a.volume=vol||.7;vivi.push(a);a.onended=()=>vivi.splice(vivi.indexOf(a),1);a.play().catch(()=>{})}
 // i gridolini dei piloti (Annamaria, EIN-2131): 3 a testa, mai due volte di fila, mai sopra la voce che dà gli indizi
 let gridoOra=null;const ULTIMO={};
-function grida(n){if(MUTO||muta||parlando||gridoOra)return;const i=ULTIMO[n]===undefined?Math.floor(Math.random()*3):(ULTIMO[n]+1+Math.floor(Math.random()*2))%3;ULTIMO[n]=i;
-  const nome=INDICE['g_'+n+i];if(!nome)return;const a=file_('voci/'+nome);a.currentTime=0;gridoOra=a;a.onended=()=>{if(gridoOra===a)gridoOra=null};a.play().catch(()=>{gridoOra=null})}
+function grida(n,tipo,quanti,poi){if(MUTO||muta||parlando||gridoOra)return false;const k=tipo+'_'+n,i=ULTIMO[k]===undefined?Math.floor(Math.random()*quanti):(ULTIMO[k]+1+Math.floor(Math.random()*(quanti-1)))%quanti;ULTIMO[k]=i;
+  const nome=INDICE[k+i];if(!nome)return false;const a=file_('voci/'+nome);a.currentTime=0;gridoOra=a;a.onended=()=>{if(gridoOra===a){gridoOra=null;if(poi)poi()}};a.play().catch(()=>{gridoOra=null;if(poi)poi()});return true}
 function zitto(){if(gridoOra){gridoOra.pause();gridoOra=null}coda=[];parlando=null;if(voceOra){voceOra.pause();voceOra=null}}
 function di(chiavi){zitto();coda=[].concat(chiavi);avanti_()}
 function avanti_(){if(!coda.length){voceOra=null;parlando=null;return}const k=coda.shift();parlando=k;
@@ -453,7 +453,7 @@ function cellaSotto(x,y){for(let r=0;r<3;r++)for(let c=0;c<4;c++)if(Math.abs(x-C
 function kartSotto(x,y){let best=null;for(const n in kk){const k=kk[n];if(Math.abs(x-k.x)<70&&y>k.y-125&&y<k.y+12&&(!best||k.y>kk[best].y))best=n}return best}
 const vicino=(x,y,p,r)=>Math.hypot(x-p[0],y-p[1])<r;
 function posa(n,x,y){const h=cellaSotto(x,y),k=kk[n];
-  if(h){const o=occupata(h[0],h[1],n);if(!o){k.pos=h;const p=cella(h[0],h[1]);k.x=p[0];k.y=p[1];suono('pop');if(tutti())di('sem');return}
+  if(h){const o=occupata(h[0],h[1],n);if(!o){k.pos=h;const p=cella(h[0],h[1]);k.x=p[0];k.y=p[1];suono('pop');const sem=()=>{if(stato==='posa'&&tutti()&&!parlando)di('sem')};if(!grida(n,'a',2,tutti()?sem:null)&&tutti())di('sem');return}
     if(o==='ost')di('ostacolo')}
   const p=PARK(n);k.pos=null;k.x=p[0];k.y=p[1];suono('pop',.4)}
 C.addEventListener('pointerdown',e=>{const m=punto(e),x=m[0],y=m[1];mouse=m;ultimoTocco=ora;
@@ -465,7 +465,7 @@ C.addEventListener('pointerdown',e=>{const m=punto(e),x=m[0],y=m[1];mouse=m;ulti
   for(let i=0;i<LIV[liv].ind.length;i++){const q=posto(i);if(Math.abs(x-q.x)<160*q.s&&Math.abs(y-q.y)<86*q.s){di(LIV[liv].ind[i].k);return}}
   if(tutti()&&vicino(x,y,SEM,76)){scelto=null;zitto();verifica();return}
   const n=kartSotto(x,y);
-  if(n){preso=n;grida(n);if(calzino&&calzino.n===n)calzino=null;giu=[x,y,kk[n].x-x,kk[n].y-y];mosso=false;scelto=null;try{C.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(n){preso=n;grida(n,'g',3);if(calzino&&calzino.n===n)calzino=null;giu=[x,y,kk[n].x-x,kk[n].y-y];mosso=false;scelto=null;try{C.setPointerCapture(e.pointerId)}catch(_){}return}
   if(scelto){posa(scelto,x,y);scelto=null}});
 C.addEventListener('pointermove',e=>{mouse=punto(e);if(preso){if(Math.hypot(mouse[0]-giu[0],mouse[1]-giu[1])>12)mosso=true;if(mosso){kk[preso].x=mouse[0]+giu[2];kk[preso].y=mouse[1]+giu[3]}}});
 C.addEventListener('pointerup',e=>{if(!preso)return;const n=preso;preso=null;ultimoTocco=ora;mouse=punto(e);
