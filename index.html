@@ -253,7 +253,7 @@ function verifica(){const L=LIV[liv],P=posizioni();rossa=-1;parteRossa=null;
   else{variante=zuffe++%7;vai('errore');suono(variante?'zuffa'+variante:'azzuffata');di(['e_'+parteRossa[1],L.ind[rossa].k])}}
 const avantiPronto=()=>(stato==='festa'&&ora-t0>4.5)||(stato==='fine'&&ora-t0>6);
 function avanti(){coda=[];
-  if(stato==='festa'){if(liv%4===3){vai('fine');suono('festa');di('festa'+((liv+1)/4));return}liv++;parti();return}
+  if(stato==='festa'){if(liv===11){try{localStorage.setItem('gara-finita','1')}catch(e){}}if(liv%4===3){vai('fine');suono('festa');di('festa'+((liv+1)/4));return}liv++;parti();return}
   liv=(liv+1)%12;parti()}
 
 // ---------- le 7 azzuffate, a turno (6 di Annamaria, EIN-2137) ----------
