@@ -331,12 +331,17 @@ function casella(x,y){g.setLineDash([22,14]);g.lineWidth=6;g.strokeStyle='#ffe9a
 function alone(x,y,r){const p=1+Math.sin(ora*6)*.12;const gr=g.createRadialGradient(x,y,r*.4,x,y,r*1.6*p);gr.addColorStop(0,'rgba(255,225,80,.95)');gr.addColorStop(1,'rgba(255,225,80,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*1.6*p,0,7);g.fill()}
 function freccia(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1);g.strokeStyle=K;g.lineCap='round';g.lineWidth=7;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);[-.6,.6].forEach(d=>{g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a+d)*13,y2-Math.sin(a+d)*13)});g.stroke();g.strokeStyle='#ffe9a0';g.lineWidth=3;g.stroke()}
 function figura(n,x,y,al){g.save();g.globalAlpha*=al||1;if(PIL[n])kart(n,x,y,{s:.4,fermo:1});else{g.translate(x,y+(n==='sasso'||n==='cono'?0:12));g.scale(.46,.46);OST[n](0,0)}g.restore()}
+// tre corsie dentro il riquadro (solo dove la corsia conta o non conta) e la spunta «va bene qui»
+function corsie(){g.scale(.62,.62);g.save();g.strokeStyle='rgba(246,234,208,.85)';g.lineWidth=5;g.setLineDash([22,16]);[-27,43].forEach(y=>{g.beginPath();g.moveTo(-232,y);g.lineTo(206,y);g.stroke()});g.restore()}
+function spunta(x,y){g.save();g.lineCap='round';g.lineJoin='round';[[18,K],[10,'#5fae4e']].forEach(s=>{g.lineWidth=s[0];g.strokeStyle=s[1];g.beginPath();g.moveTo(x-18,y);g.lineTo(x-4,y+14);g.lineTo(x+22,y-18);g.stroke()});g.restore()}
 // il disegno dell'indizio dentro il riquadro 300 x 130 centrato in 0,0
 function quadro(ind){const p=ind.p,[a,rel,b,c]=p[0];
   if(p.length===1&&rel==='ultimo'){figura(a,-92,34);const altri=Object.keys(kk).filter(n=>n!==a);altri.forEach((n,i)=>figura(n,30+(i%2)*74,i<2?14:60,.38));freccia(-30,18,-52,18);return}
-  if(p.length===1&&rel==='mezzo'){figura(b,92,34);figura(a,0,34);figura(c,-96,34);freccia(0,-44,0,-20);return}
+  // «in mezzo» (disegno di Annamaria, EIN-2425): la colonna colorata dice che va bene ogni corsia; gli altri due si scambiano, perché la voce non dice chi sta davanti
+  if(p.length===1&&rel==='mezzo'){corsie();g.globalAlpha=.5;g.fillStyle=PIL[a].col;g.fillRect(-60,-97,100,210);g.globalAlpha=1;const s=Math.floor(ora/2.4)%2;figura(b,130,s?-40:100);figura(c,-150,s?100:-40);figura(a,-10,30+70*Math.sin(ora*1.2));return}
   if(p.length===1&&rel==='nondietro'){figura(b,40,34);figura(a,-62,34,.45);g.strokeStyle='#c4402f';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-90,-14);g.lineTo(-36,36);g.moveTo(-36,-14);g.lineTo(-90,36);g.stroke();return}
-  if(p.length===1&&rel==='accanto'){figura(b,0,-4);figura(a,0,62);freccia(76,0,76,48);freccia(76,48,76,0);return}
+  // «accanto» (disegno di Annamaria, EIN-2425): lo stesso pilota trasparente sopra e sotto, tutti e due con la spunta verde
+  if(p.length===1&&rel==='accanto'){corsie();if(PIL[b])figura(b,-10,30);else{g.save();g.translate(-10,30);g.scale(1.45,1.45);figura(b,0,-4);g.restore()}[-40,100].forEach(y=>{figura(a,-10,y,.65);spunta(75,y-22)});return}
   const posti=[[a,0,0]];p.forEach(q=>{const [,r,o]=q;const d={davanti:[-1,0],dietro:[1,0],sopra:[0,1],sotto:[0,-1],vicino:[1,0],accanto:[0,1]}[r];let x=d[0],y=d[1];if(r==='vicino'&&posti.some(v=>v[1]===x&&v[2]===y))x=-1;posti.push([o,x,y]);
     if(r==='vicino')posti.vicino=[x,y]});
   const xs=posti.map(v=>v[1]),ys=posti.map(v=>v[2]),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2;
