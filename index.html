@@ -200,9 +200,9 @@ const LIV=[
  {ost:{pozza:[0,3],sasso:[1,0],buca:[2,1]},spiega:['dietro'],ind:[I('b1',['rosso','dietro','pozza']),I('b2',['blu','dietro','rosso'])],si:['si2']},
  {ost:{sasso:[1,1],buca:[0,3],olio:[2,3]},spiega:['sopra'],ind:[I('c1',['rosso','sopra','sasso']),I('c2',['blu','sotto','sasso'])],si:['si3']},
  {ost:{olio:[0,2],sasso:[1,0],buca:[2,3]},spiega:['sotto'],ind:[I('d1',['rosso','sotto','olio']),I('d2',['blu','sotto','rosso'])],si:['si4']},
+ {ost:{olio:[0,1],sasso:[1,1],buca:[1,2]},spiega:['mezzo'],ind:[I('g1',['verde','dietro','olio']),I('g2',['rosso','davanti','olio']),I('g3',['blu','mezzo','rosso','verde'])],si:['p3']},
  {ost:{buca:[0,2],cono:[1,0],sasso:[1,1],pozza:[2,2],olio:[2,3]},spiega:['accanto','ultimo'],ind:[I('e1',['rosso','accanto','olio']),I('e2',['blu','accanto','buca']),I('e3',['blu','ultimo']),I('e4',['verde','davanti','buca'])],si:['p1']},
  {ost:{pozza:[0,2],cono:[0,3],olio:[1,0],buca:[1,1],sasso:[1,2]},spiega:[],ind:[I('f1',['verde','accanto','sasso']),I('f2',['verde','ultimo']),I('f3',['blu','accanto','cono']),I('f4',['rosso','davanti','verde'])],si:['p2']},
- {ost:{olio:[0,1],sasso:[1,1],buca:[1,2]},spiega:['mezzo'],ind:[I('g1',['verde','dietro','olio']),I('g2',['rosso','davanti','olio']),I('g3',['blu','mezzo','rosso','verde'])],si:['p3']},
  {ost:{buca:[1,0],sasso:[2,1],olio:[2,3]},spiega:[],ind:[I('h1',['blu','dietro','sasso']),I('h2',['rosso','davanti','sasso']),I('h3',['giallo','accanto','sasso']),I('h4',['giallo','mezzo','rosso','verde'])],si:['p4']},
  {ost:{olio:[0,2],buca:[1,0],sasso:[2,3]},spiega:['nondietro'],ind:[I('i1',['verde','davanti','blu']),I('i2',['rosso','davanti','giallo']),I('i3',['rosso','dietro','sasso']),I('i4',['giallo','nondietro','verde'])],si:['p5']},
  {ost:{olio:[0,0],buca:[0,2],sasso:[1,3]},spiega:[],ind:[I('l1',['verde','dietro','blu']),I('l2',['giallo','davanti','blu']),I('l3',['rosso','sopra','sasso']),I('l4',['giallo','nondietro','rosso'])],si:['p1']},
@@ -236,13 +236,12 @@ function avanti_(){if(!coda.length){voceOra=null;parlando=null;return}const k=co
 
 // ---------- stato ----------
 let stato='inizio',liv=0,t0=0,ora=0,entrata=0,kk={},preso=null,scelto=null,mosso=false,ultimoTocco=0,rossa=-1,parteRossa=null;
-try{const v=+localStorage.getItem('gara-pazza-liv');if(v>0&&v<12)liv=v}catch(e){}
 const SEM=[1196,652],MUS=[50,56],AVANTI=[1150,640],DACAPO=[130,640];
 const PARK=n=>[190+160*pilotiDi(LIV[liv]).indexOf(n),712];
 function cella(r,c){return [CX[c],LY[r]-4]}
 function nuovo(){kk={};pilotiDi(LIV[liv]).forEach(n=>{const p=PARK(n);kk[n]={pos:null,x:p[0],y:p[1]}})}
 function vai(s){stato=s;t0=ora}
-function parti(){calzino=null;nuovo();vai('botto');suono('botto');ultimoTocco=ora;try{localStorage.setItem('gara-pazza-liv',liv)}catch(e){}}
+function parti(){calzino=null;nuovo();vai('botto');suono('botto');ultimoTocco=ora;}
 function inizioPosa(){vai('posa');entrata=ora;ultimoTocco=ora;const L=LIV[liv];di((liv===0?['inizio','prendi']:[]).concat(L.spiega,L.ind.map(i=>i.k)))}
 function occupata(r,c,salvo){const o=LIV[liv].ost;for(const k in o)if(o[k][0]===r&&o[k][1]===c)return 'ost';for(const n in kk){const p=kk[n].pos;if(n!==salvo&&p&&p[0]===r&&p[1]===c)return n}return null}
 const tutti=()=>Object.keys(kk).every(n=>kk[n].pos);
@@ -253,7 +252,7 @@ function verifica(){const L=LIV[liv],P=posizioni();rossa=-1;parteRossa=null;
   else{variante=zuffe++%7;vai('errore');suono(variante?'zuffa'+variante:'azzuffata');di(['e_'+parteRossa[1],L.ind[rossa].k])}}
 const avantiPronto=()=>(stato==='festa'&&ora-t0>4.5)||(stato==='fine'&&ora-t0>6);
 function avanti(){zitto();
-  if(stato==='festa'){if(liv%4===3){vai('fine');suono('festa');di('festa'+((liv+1)/4));try{localStorage.setItem('gara-pazza-liv',(liv+1)%12)}catch(e){}return}liv++;parti();return}
+  if(stato==='festa'){if(liv%4===3){vai('fine');suono('festa');di('festa'+((liv+1)/4));return}liv++;parti();return}
   liv=(liv+1)%12;parti()}
 
 // ---------- le 7 azzuffate, a turno (6 di Annamaria, EIN-2137) ----------
@@ -336,7 +335,7 @@ function figura(n,x,y,al){g.save();g.globalAlpha*=al||1;if(PIL[n])kart(n,x,y,{s:
 function quadro(ind){const p=ind.p,[a,rel,b,c]=p[0];
   if(p.length===1&&rel==='ultimo'){figura(a,-92,34);const altri=Object.keys(kk).filter(n=>n!==a);altri.forEach((n,i)=>figura(n,30+(i%2)*74,i<2?14:60,.38));freccia(-30,18,-52,18);return}
   if(p.length===1&&rel==='mezzo'){figura(b,92,34);figura(a,0,34);figura(c,-96,34);freccia(0,-44,0,-20);return}
-  if(p.length===1&&rel==='nondietro'){figura(b,-16,34);figura(a,-110,34,.45);g.strokeStyle='#c4402f';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-138,-14);g.lineTo(-84,36);g.moveTo(-84,-14);g.lineTo(-138,36);g.stroke();figura(a,84,34);return}
+  if(p.length===1&&rel==='nondietro'){figura(b,40,34);figura(a,-62,34,.45);g.strokeStyle='#c4402f';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-90,-14);g.lineTo(-36,36);g.moveTo(-36,-14);g.lineTo(-90,36);g.stroke();return}
   if(p.length===1&&rel==='accanto'){figura(b,0,-4);figura(a,0,62);freccia(76,0,76,48);freccia(76,48,76,0);return}
   const posti=[[a,0,0]];p.forEach(q=>{const [,r,o]=q;const d={davanti:[-1,0],dietro:[1,0],sopra:[0,1],sotto:[0,-1],vicino:[1,0],accanto:[0,1]}[r];let x=d[0],y=d[1];if(r==='vicino'&&posti.some(v=>v[1]===x&&v[2]===y))x=-1;posti.push([o,x,y]);
     if(r==='vicino')posti.vicino=[x,y]});
