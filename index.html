@@ -236,7 +236,7 @@ function avanti_(){if(!coda.length){voceOra=null;parlando=null;return}const k=co
   const a=VOCE;a.src='voci/'+nome;voceOra=a;a.onended=()=>{if(voceOra===a)avanti_()};a.play().catch(()=>{setTimeout(avanti_,800)})}
 
 // ---------- stato ----------
-let stato='inizio',liv=0,t0=0,ora=0,entrata=0,kk={},preso=null,scelto=null,mosso=false,ultimoTocco=0,rossa=-1,parteRossa=null;
+let stato='inizio',liv=(()=>{try{return Math.max(0,Math.min(11,+localStorage.getItem('gara-liv')||0))}catch(e){return 0}})(),t0=0,ora=0,entrata=0,kk={},preso=null,scelto=null,mosso=false,ultimoTocco=0,rossa=-1,parteRossa=null;
 const SEM=[1196,652],MUS=[50,56],AVANTI=[1150,640],DACAPO=[130,640];
 const PARK=n=>[190+160*pilotiDi(LIV[liv]).indexOf(n),712];
 function cella(r,c){return [CX[c],LY[r]-4]}
@@ -249,11 +249,11 @@ const tutti=()=>Object.keys(kk).every(n=>kk[n].pos);
 const posizioni=()=>{const P={};for(const n in kk)P[n]=kk[n].pos;return P};
 function verifica(){const L=LIV[liv],P=posizioni();rossa=-1;parteRossa=null;
   L.ind.some((i,n)=>i.p.some(p=>{if(vera(L,P,p))return false;rossa=n;parteRossa=p;return true}));
-  if(rossa<0){vai('festa');suono('semaforo');const q=liv;setTimeout(()=>{if(stato==='festa'&&liv===q){suono('vroom');suono('festa',.5);di(['via'].concat(L.si,liv>3?L.ind.map(i=>i.k):[]))}},900)}
+  if(rossa<0){vai('festa');if(liv<11)try{localStorage.setItem('gara-liv',liv+1)}catch(e){}suono('semaforo');const q=liv;setTimeout(()=>{if(stato==='festa'&&liv===q){suono('vroom');suono('festa',.5);di(['via'].concat(L.si,liv>3?L.ind.map(i=>i.k):[]))}},900)}
   else{variante=zuffe++%7;vai('errore');suono(variante?'zuffa'+variante:'azzuffata');di(['e_'+parteRossa[1],L.ind[rossa].k])}}
 const avantiPronto=()=>(stato==='festa'&&ora-t0>4.5)||(stato==='fine'&&ora-t0>6);
 function avanti(){coda=[];
-  if(stato==='festa'){if(liv===11){try{localStorage.setItem('gara-finita','1')}catch(e){}}if(liv%4===3){vai('fine');suono('festa');di('festa'+((liv+1)/4));return}liv++;parti();return}
+  if(stato==='festa'){if(liv===11){try{localStorage.setItem('gara-finita','1');localStorage.removeItem('gara-liv')}catch(e){}}if(liv%4===3){vai('fine');suono('festa');di('festa'+((liv+1)/4));return}liv++;parti();return}
   liv=(liv+1)%12;parti()}
 
 // ---------- le 7 azzuffate, a turno (6 di Annamaria, EIN-2137) ----------
@@ -512,7 +512,7 @@ function posa(n,x,y){const h=cellaSotto(x,y),k=kk[n];
 C.addEventListener('pointerdown',e=>{const m=punto(e),x=m[0],y=m[1];mouse=m;ultimoTocco=ora;
   if(vicino(x,y,MUS,46)){muta=!muta;if(muta){zitto();vivi.forEach(a=>a.pause());vivi=[];if(musica)musica.pause()}else if(musica)musica.play().catch(()=>{});return}
   if(stato==='premio'){if(ora-premio.t0>9&&vicino(x,y,AVANTI,95))chiudiPremio();return}
-  if(stato==='inizio'){if(!MUTO){musica=new Audio('suoni/musica-partenza.mp3');musica.loop=true;musica.volume=.16;if(!muta)musica.play().catch(()=>{})}if(liv>0&&vicino(x,y,DACAPO,55))liv=0;if(!MUTO){VOCE.src='voci/'+INDICE.via;VOCE.play().catch(()=>{})}parti();return}
+  if(stato==='inizio'){if(!MUTO){musica=new Audio('suoni/musica-partenza.mp3');musica.loop=true;musica.volume=.16;if(!muta)musica.play().catch(()=>{})}if(liv>0&&vicino(x,y,DACAPO,55)){liv=0;try{localStorage.removeItem('gara-liv')}catch(e){}nuovo()}if(!MUTO){VOCE.src='voci/'+INDICE.via;VOCE.play().catch(()=>{})}parti();return}
   if(stato==='festa'||stato==='fine'){if(avantiPronto()&&vicino(x,y,AVANTI,90))avanti();return}
   if(stato!=='posa')return;
   if(vicino(x,y,ALT(),48)){di(LIV[liv].ind.map(i=>i.k));return}
